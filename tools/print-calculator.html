@@ -117,9 +117,15 @@ details > summary:focus-visible { outline: 2px solid var(--focus); outline-offse
 details[open] > summary { margin-bottom: 12px; }
 details .body { display: flex; flex-direction: column; gap: 10px; }
 
+/* one part of the object */
+.part { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.part .inp, .part select, .part input.plain { background: var(--panel); }
+.part-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.part-head .plain { flex: 1 1 180px; width: auto; font-weight: 700; }
+.part-cost { font: 400 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 .seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.seg-btn { background: var(--panel-2); color: var(--muted); border: 0; border-radius: 0; padding: 9px 18px; font: 500 13px var(--f-mono); }
+.seg-btn { background: var(--panel); color: var(--muted); border: 0; border-radius: 0; padding: 8px 16px; font: 500 13px var(--f-mono); }
 .seg-btn:hover { color: var(--accent); }
 .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .hint.warn { color: var(--c-pow); }
@@ -145,6 +151,12 @@ details .body { display: flex; flex-direction: column; gap: 10px; }
 .breakdown .sw { width: 12px; height: 12px; border-radius: 2px; }
 .breakdown .amt { font: 500 14px var(--f-mono); font-variant-numeric: tabular-nums; }
 .breakdown .pc { font: 400 12px var(--f-mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.bypart { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bypart li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; align-items: baseline; font-size: 14px; }
+.bypart .nm { overflow-wrap: anywhere; }
+.bypart .nm em { font: 400 12px var(--f-mono); font-style: normal; color: var(--muted); margin-left: 6px; }
+.bypart .amt { font: 500 14px var(--f-mono); font-variant-numeric: tabular-nums; }
+.bypart .pc { font: 400 12px var(--f-mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .take { margin: 0; font-size: 14px; color: var(--muted); }
 .take b { color: var(--accent); font-family: var(--f-mono); font-weight: 500; }
 
@@ -171,51 +183,40 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
 </style>
 </head>
 <body>
-
 <div class="wrap">
   <header class="hero">
     <a class="home-link" href="../index.html">&larr; Back to Kelly Modding Zone</a>
     <h1>Print Quote <span>Calculator</span></h1>
-    <p class="sub">Work out what a print costs you and what to charge a friend. The starting numbers are an example sized for a Bambu Lab P1S: change anything to match your own print, filament and electricity rate. Your changes are kept in this browser.</p>
+    <p class="sub">Work out what a print costs you and what to charge a friend. An object can be made of several different parts: add each one with its own print time and filament and they all go on one quote. The starting numbers are an example sized for a Bambu Lab P1S: change anything to match your own print, filament and electricity rate. Your settings are kept in this browser.</p>
   </header>
 
   <div class="layout">
     <div class="col">
 
-      <section class="card" aria-labelledby="h-print">
-        <h2 id="h-print">The print</h2>
-        <div class="seg" role="group" aria-label="How do you want to enter the print?">
-          <button type="button" class="seg-btn" id="modePart" data-mode="part" aria-pressed="true">One part</button>
-          <button type="button" class="seg-btn" id="modePlate" data-mode="plate" aria-pressed="false">Whole plate</button>
-        </div>
+      <section class="card" aria-labelledby="h-order">
+        <h2 id="h-order">The order</h2>
         <div class="grid">
           <label class="field" style="grid-column: 1 / -1;"><span class="l">What is it?</span>
-            <input class="plain" id="name" type="text" data-key="name" placeholder="Phone stand, keycaps, spare gear...">
+            <input class="plain" id="name" type="text" data-key="name" placeholder="Phone stand, chair jig, spare gear set...">
           </label>
-          <label class="field"><span class="l" id="lblH">Print time, hours</span>
-            <span class="inp"><input id="h" type="number" inputmode="decimal" min="0" step="1" placeholder="0" data-key="h"><span class="unit">h</span></span>
+          <label class="field"><span class="l">Objects to make</span>
+            <span class="inp"><input id="sets" type="number" inputmode="numeric" min="1" step="1" data-key="sets"><span class="unit">×</span></span>
           </label>
-          <label class="field"><span class="l" id="lblM">Print time, minutes</span>
-            <span class="inp"><input id="m" type="number" inputmode="decimal" min="0" max="59" step="1" placeholder="0" data-key="m"><span class="unit">min</span></span>
-          </label>
-          <label class="field"><span class="l" id="lblQty">Copies</span>
-            <span class="inp"><input id="qty" type="number" inputmode="numeric" min="1" step="1" data-key="qty"><span class="unit">×</span></span>
-          </label>
-          <label class="field" id="fldPerPlate" hidden><span class="l">Parts on the plate</span>
-            <span class="inp"><input id="perPlate" type="number" inputmode="numeric" min="1" step="1" placeholder="same as ordered" data-key="perPlate"><span class="unit">parts</span></span>
+          <label class="field"><span class="l">Assembly, per object</span>
+            <span class="inp"><input id="assemblyMins" type="number" inputmode="decimal" min="0" step="1" placeholder="0" data-key="assemblyMins"><span class="unit">min</span></span>
           </label>
         </div>
-        <p class="hint" id="printHint">Copy the time and filament weight from your slicer's estimate for one copy.</p>
-        <p class="hint warn" id="plateWarn" hidden></p>
+        <p class="hint">One object is all of its parts together. Assembly is the time to put the parts together, counted once for each object.</p>
       </section>
 
-      <section class="card" aria-labelledby="h-fil">
-        <h2 id="h-fil">Filament used, per copy</h2>
-        <div id="lines" class="col" style="gap:8px;"></div>
+      <section class="card" aria-labelledby="h-parts">
+        <h2 id="h-parts">Parts of the object</h2>
+        <div id="parts" class="col"></div>
         <div class="row-actions">
-          <button type="button" class="ghost wide" id="addLine">+ Add another filament</button>
-          <span class="hint">Use one row per material or colour.</span>
+          <button type="button" class="ghost wide" id="addPart">+ Add a part</button>
+          <span class="hint">Copy the time and filament weight from your slicer for one copy of each part.</span>
         </div>
+        <p class="hint">Choose Whole plate for a part you print many of at once, such as 20 clips in batches of 10: enter the time and filament for one full plate and the plates are added up for you. If different parts print together on one plate, put the plate's time on one part and 0 on the others, or split the slicer's time between them. Otherwise the electricity and machine wear are counted twice.</p>
       </section>
 
       <section class="card" aria-labelledby="h-run">
@@ -243,10 +244,10 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
       <section class="card" aria-labelledby="h-you">
         <h2 id="h-you">Your time and profit</h2>
         <div class="grid">
-          <label class="field"><span class="l" id="lblLabour">Hands-on time per copy</span>
+          <label class="field"><span class="l">Hands-on time, new parts</span>
             <span class="inp"><input id="labourMins" type="number" inputmode="decimal" min="0" step="1" data-key="labourMins"><span class="unit">min</span></span>
           </label>
-          <label class="field" id="fldFinish" hidden><span class="l">Finishing, per part</span>
+          <label class="field" id="fldFinish" hidden><span class="l">Finishing, per plate part</span>
             <span class="inp"><input id="finishMins" type="number" inputmode="decimal" min="0" step="0.5" data-key="finishMins"><span class="unit">min</span></span>
           </label>
           <label class="field"><span class="l">Your hourly rate</span>
@@ -264,12 +265,15 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
             </select>
           </label>
         </div>
-        <p class="hint">Hands-on time is slicing, loading, removing the print and cleaning it up. A 30% margin means 30% of the price you charge is profit. In whole plate mode, finishing is the per-part time for removing supports and tidying each part.</p>
+        <p class="hint">Hands-on time is slicing, loading, removing the print and cleaning it up. It is set on each part, and the figure here is what a newly added part starts with. A 30% margin means 30% of the price you charge is profit. The margin and rounding apply once, to the whole object. For parts printed as whole plates, finishing is the per-part time for removing supports and tidying each part.</p>
       </section>
 
       <section class="card" id="failCard" aria-labelledby="h-fail" hidden>
         <h2 id="h-fail">If a plate fails</h2>
         <div class="grid">
+          <label class="field" id="fldFailPart" style="grid-column: 1 / -1;" hidden><span class="l">Which part's plate failed</span>
+            <select id="failPart" data-key="failPart"></select>
+          </label>
           <label class="field"><span class="l">How far the failed plate got</span>
             <span class="inp"><input id="failAt" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="e.g. 90" data-key="failAt"><span class="unit">% done</span></span>
           </label>
@@ -278,7 +282,7 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
           </label>
         </div>
         <div id="failOut" class="fail-out"></div>
-        <p class="hint">Looks at the whole order. It assumes one plate fails and any other plates come out fine. It counts the full cost of the good plates, filament, power and wear on the failed plate up to the point it stopped, your setup time and finishing for the good parts, then shows what you are left with and what reprinting the missing parts would do.</p>
+        <p class="hint">Looks at the whole order. It assumes one plate of that part fails and every other plate and part comes out fine. It counts the full cost of the good plates, filament, power and wear on the failed plate up to the point it stopped, your setup time and finishing for the good parts, then shows what you are left with and what reprinting the missing parts would do. An object only counts as done once all of its copies of that part exist.</p>
       </section>
 
       <section class="card" aria-labelledby="h-pdf">
@@ -294,7 +298,7 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
             <input class="plain" id="note" type="text" data-key="note" placeholder="e.g. Payment on collection">
           </label>
         </div>
-        <p class="hint">The PDF shows the item, quantity and price only. Your costs and profit are never included.</p>
+        <p class="hint">The PDF shows the item, the parts it includes, quantity and price only. Your costs and profit are never included.</p>
       </section>
 
       <section class="card">
@@ -334,8 +338,8 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
         <div class="kicker">Quote</div>
         <div class="price" id="outPrice">0.00</div>
         <div class="stats">
-          <div class="stat"><div class="k">Price each</div><div class="v" id="outTotal">0.00</div></div>
-          <div class="stat"><div class="k">Profit each</div><div class="v" id="outTotalProfit">0.00</div></div>
+          <div class="stat"><div class="k">Price each</div><div class="v" id="outEach">0.00</div></div>
+          <div class="stat"><div class="k">Profit each</div><div class="v" id="outProfitEach">0.00</div></div>
           <div class="stat"><div class="k">Your cost, total</div><div class="v" id="outCost">0.00</div></div>
           <div class="stat"><div class="k">Profit, total</div><div class="v" id="outProfit">0.00</div></div>
         </div>
@@ -343,9 +347,11 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
           <div class="stack" id="stack" role="img" aria-label="Share of the price by cost type"></div>
         </div>
         <ul class="breakdown" id="breakdown"></ul>
+        <div class="kicker">Cost by part</div>
+        <ul class="bypart" id="bypart"></ul>
         <p class="take" id="take"></p>
         <label class="field"><span class="l">Message to send</span>
-          <textarea id="quoteText" rows="5" readonly></textarea>
+          <textarea id="quoteText" rows="7" readonly></textarea>
         </label>
         <button type="button" class="btn" id="pdfBtn">Open quote as PDF</button>
         <button type="button" class="ghost wide" id="copyBtn">Copy quote text</button>
@@ -357,7 +363,7 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
 <div class="bar">
   <div>
     <div class="p" id="barPrice">0.00</div>
-    <div class="t" id="barSub">each</div>
+    <div class="t" id="barSub">total</div>
   </div>
   <button type="button" class="btn" id="barBtn">See breakdown</button>
 </div>
@@ -366,14 +372,16 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
 <script>
 (function () {
   var KEY = 'print-quote-calculator-v2';
+  var SHOW_EXAMPLE = false;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+  var qtyOf = function (v) { return Math.max(1, Math.round(num(v)) || 1); };
   var uid = 100;
+  function newId() { return 'p' + Date.now().toString(36) + (uid++).toString(36); }
 
   function defaults() {
     return {
-      name: '', qty: 1, h: '', m: '',
       materials: [
         { id: 'pla-basic', name: 'PLA Basic', price: 17 },
         { id: 'pla-matte', name: 'PLA Matte', price: 17 },
@@ -395,21 +403,33 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
         { id: 'tpu', name: 'TPU', price: 34 },
         { id: 'placf', name: 'PLA-CF', price: 38 }
       ],
-      lines: [{ mat: 'pla-basic', g: '' }],
       rate: 0.32, watts: 110, printerPrice: 600, lifeHours: 4000, failPct: 5,
-      labourMins: 10, labourRate: 12, marginPct: 30, roundTo: '0.5', cur: '€',
-      sender: 'Kelly Modding Zone', customer: '', note: '',
-      mode: 'part', finishMins: 1, perPlate: '', failAt: '', goodParts: ''
+      labourMins: 5, finishMins: 1, labourRate: 12, marginPct: 30, roundTo: '0.5', cur: '€',
+      sender: 'Kelly Modding Zone'
     };
   }
 
   /* Only these settings are remembered between visits. The print itself
-     (name, time, filament weight, copies, customer, note) starts fresh every time. */
-  var SETTING_KEYS = ['materials', 'rate', 'watts', 'printerPrice', 'lifeHours', 'failPct', 'labourMins', 'labourRate', 'marginPct', 'roundTo', 'cur', 'sender', 'mode', 'finishMins'];
+     (name, parts, copies, customer, note) starts fresh every time. */
+  var SETTING_KEYS = ['materials', 'rate', 'watts', 'printerPrice', 'lifeHours', 'failPct', 'labourMins', 'finishMins', 'labourRate', 'marginPct', 'roundTo', 'cur', 'sender'];
 
-  function jobDefaults(materials) {
-    return { name: '', qty: 1, h: '', m: '', customer: '', note: '', perPlate: '', failAt: '', goodParts: '', lines: [{ mat: materials[0].id, g: '' }] };
+  function blankPart(materials, labourMins) {
+    return { id: newId(), name: '', mode: 'part', qty: 1, perPlate: '', h: '', m: '', labourMins: labourMins, lines: [{ mat: materials[0].id, g: '' }] };
   }
+  function blankJob(materials, labourMins) {
+    return { name: '', sets: 1, assemblyMins: '', customer: '', note: '', failPart: '', failAt: '', goodParts: '', parts: [blankPart(materials, labourMins)] };
+  }
+  function exampleJob(materials) {
+    var m = materials[0].id;
+    return {
+      name: 'Phone stand (example)', sets: 1, assemblyMins: 3, customer: '', note: '', failPart: '', failAt: '', goodParts: '',
+      parts: [
+        { id: newId(), name: 'Base', mode: 'part', qty: 1, perPlate: '', h: 2, m: 10, labourMins: 6, lines: [{ mat: m, g: 28 }] },
+        { id: newId(), name: 'Arm', mode: 'part', qty: 2, perPlate: '', h: 1, m: 5, labourMins: 2, lines: [{ mat: m, g: 7 }] }
+      ]
+    };
+  }
+  function startJob() { return SHOW_EXAMPLE ? exampleJob(S.materials) : blankJob(S.materials, S.labourMins); }
 
   var S = defaults();
   try {
@@ -428,7 +448,7 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     seenIds[id] = true;
     m.id = id;
   });
-  Object.assign(S, jobDefaults(S.materials));
+  Object.assign(S, startJob());
 
   function save() {
     try {
@@ -439,75 +459,122 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
   }
 
   function newQuote() {
-    Object.assign(S, jobDefaults(S.materials));
-    syncInputs(); renderLines(); calc();
+    Object.assign(S, blankJob(S.materials, S.labourMins));
+    syncInputs(); renderParts(); calc();
   }
 
   function roundUp(v, step) { return step > 0 ? Math.ceil(v / step - 1e-9) * step : v; }
 
-  /* One part mode: the print inputs describe one part and every figure is per part.
-     Whole plate mode: the print inputs describe one full plate. Costs for every plate needed
-     are added up, then shared across the parts ordered, so all figures stay per part. */
-  function compute(s) {
-    var plate = s.mode === 'plate';
-    var qty = Math.max(1, Math.round(num(s.qty)) || 1);
-    var perPlate = Math.max(1, Math.round(num(s.perPlate)) || qty);
-    var plates = plate ? Math.ceil(qty / perPlate) : 1;
-    var k = plate ? plates / qty : 1;
-    var matsU = s.lines.reduce(function (a, l) {
+  /* Every figure is per object. Each part is costed on its own and multiplied by how many are needed
+     per object, then the parts and the assembly time are added up. The margin and the rounding are
+     applied once, to that whole object.
+     A part printed as whole plates is costed per plate: the time and filament entered are for one full
+     plate, every plate the order needs is added up, and the total is shared across the copies of that part. */
+  function partCalc(p, s, sets, i) {
+    var plate = p.mode === 'plate';
+    var q = qtyOf(p.qty);
+    var total = q * sets;
+    var entered = Math.round(num(p.perPlate));
+    var perPlate = Math.max(1, entered || total);
+    var plates = plate ? Math.ceil(total / perPlate) : 1;
+    var k = plate ? plates / total : 1;
+    var matsU = p.lines.reduce(function (a, l) {
       var m = s.materials.find(function (x) { return x.id === l.mat; });
       return a + (m ? num(m.price) : 0) * num(l.g) / 1000;
     }, 0);
-    var hours = num(s.h) + num(s.m) / 60;
-    var powerU = hours * num(s.watts) / 1000 * num(s.rate);
-    var wearU = hours * (num(s.printerPrice) / Math.max(num(s.lifeHours), 1));
+    var hoursU = num(p.h) + num(p.m) / 60;
+    var powerU = hoursU * num(s.watts) / 1000 * num(s.rate);
+    var wearU = hoursU * (num(s.printerPrice) / Math.max(num(s.lifeHours), 1));
     var failU = (matsU + powerU + wearU) * num(s.failPct) / 100;
-    var setupU = num(s.labourMins) / 60 * num(s.labourRate);
+    var setupU = num(p.labourMins) / 60 * num(s.labourRate);
     var finishPer = plate ? num(s.finishMins) / 60 * num(s.labourRate) : 0;
-    var mats = matsU * k, power = powerU * k, wear = wearU * k, fail = failU * k;
-    var labour = setupU * k + finishPer;
+    var mats = matsU * k * q, power = powerU * k * q, wear = wearU * k * q, fail = failU * k * q;
+    var labour = (setupU * k + finishPer) * q;
     var cost = mats + power + wear + fail + labour;
+    return {
+      id: p.id, name: (p.name || '').trim() || 'Part ' + (i + 1), plate: plate, qty: q, total: total, entered: entered,
+      perPlate: perPlate, plates: plates, matsU: matsU, powerU: powerU, wearU: wearU, setupU: setupU, finishPer: finishPer, hoursU: hoursU,
+      mats: mats, power: power, wear: wear, fail: fail, labour: labour, cost: cost, base: cost - fail, hours: hoursU * k * q
+    };
+  }
+
+  function compute(s) {
+    var sets = qtyOf(s.sets);
+    var t = { mats: 0, power: 0, wear: 0, fail: 0, labour: 0, hours: 0, pieces: 0, plates: 0 };
+    var rows = s.parts.map(function (p, i) {
+      var row = partCalc(p, s, sets, i);
+      t.mats += row.mats; t.power += row.power; t.wear += row.wear; t.fail += row.fail; t.labour += row.labour;
+      t.hours += row.hours; t.pieces += row.qty;
+      if (row.plate) t.plates += row.plates;
+      return row;
+    });
+    var assembly = num(s.assemblyMins) / 60 * num(s.labourRate);
+    t.labour += assembly;
+    var cost = t.mats + t.power + t.wear + t.fail + t.labour;
     var mg = Math.min(num(s.marginPct), 90) / 100;
     var step = parseFloat(s.roundTo) || 0;
     var price = roundUp(cost / (1 - mg), step);
     var profit = price - cost;
     return {
-      mats: mats, power: power, wear: wear, fail: fail, labour: labour, cost: cost, price: price, profit: profit,
-      qty: qty, hours: hours, hoursPP: hours * k,
-      plate: plate, plates: plates, perPlate: perPlate,
-      matsU: matsU, powerU: powerU, wearU: wearU, setupU: setupU, finishPer: finishPer, mg: mg, step: step
+      mats: t.mats, power: t.power, wear: t.wear, fail: t.fail, labour: t.labour,
+      cost: cost, price: price, profit: profit, sets: sets, mg: mg, step: step,
+      hours: t.hours, pieces: t.pieces, plates: t.plates, assembly: assembly, rows: rows
     };
   }
 
-  /* What a failed plate does to the whole order. One plate fails; any other plates are assumed to come out fine. */
+  /* What a failed plate does to the whole order. One plate of the chosen part fails; every other plate
+     and part is assumed to come out fine. An object is only done when all its copies of that part exist. */
   function failedPlate(s, r) {
+    var row = r.rows.filter(function (x) { return x.plate && x.id === s.failPart; })[0] || r.rows.filter(function (x) { return x.plate; })[0];
+    if (!row) return null;
     var at = parseFloat(s.failAt), gd = parseFloat(s.goodParts);
     if (!isFinite(at) || !isFinite(gd)) return null;
     var progress = Math.min(Math.max(at, 0), 100) / 100;
-    var goodFailed = Math.min(Math.max(Math.round(gd), 0), r.perPlate);
-    var running = r.matsU + r.powerU + r.wearU;
-    var fullPlate = running + r.setupU;
-    var okPlates = r.plates - 1;
-    var okParts = Math.min(r.qty, okPlates * r.perPlate);
+    var goodFailed = Math.min(Math.max(Math.round(gd), 0), row.perPlate);
+    var running = row.matsU + row.powerU + row.wearU;
+    var fullPlate = running + row.setupU;
+    var okPlates = row.plates - 1;
+    var okParts = Math.min(row.total, okPlates * row.perPlate);
     var totalGood = okParts + goodFailed;
-    /* You can only bill for parts that were ordered. */
-    var billable = Math.min(totalGood, r.qty);
-    var missing = r.qty - billable;
-    var spent = okPlates * fullPlate + running * progress + r.setupU + totalGood * r.finishPer;
-    var revenue = billable * r.price;
+    var usable = Math.min(totalGood, row.total);
+    var done = Math.min(r.sets, Math.floor(usable / row.qty));
+    var missingObjs = r.sets - done;
+    var missingParts = row.total - usable;
+    var others = 0, planned = r.assembly * r.sets;
+    r.rows.forEach(function (x) { planned += x.base * r.sets; if (x !== row) others += x.base * r.sets; });
+    var spent = others + okPlates * fullPlate + running * progress + row.setupU + totalGood * row.finishPer + done * r.assembly;
+    var revenue = done * r.price;
     var result = revenue - spent;
-    var be = billable > 0 ? spent / billable : null;
-    var withMargin = billable > 0 ? roundUp(be / (1 - r.mg), r.step) : null;
-    /* What the order would have earned if nothing had failed. */
-    var plannedProfit = r.qty * r.price - (r.plates * fullPlate + r.qty * r.finishPer);
-    /* Reprinting the missing parts, counted as one more full plate. */
-    var reprintCost = missing > 0 ? fullPlate + missing * r.finishPer : 0;
-    var afterReprint = r.qty * r.price - (spent + reprintCost);
-    return { goodFailed: goodFailed, totalGood: totalGood, billable: billable, missing: missing, spent: spent, revenue: revenue, result: result, be: be, withMargin: withMargin, plannedProfit: plannedProfit, reprintCost: reprintCost, afterReprint: afterReprint };
+    var be = done > 0 ? spent / done : null;
+    var withMargin = done > 0 ? roundUp(be / (1 - r.mg), r.step) : null;
+    var plannedProfit = r.sets * r.price - planned;
+    var reprintPlates = missingParts > 0 ? Math.ceil(missingParts / row.perPlate) : 0;
+    var reprintCost = missingParts > 0 ? reprintPlates * fullPlate + missingParts * row.finishPer + missingObjs * r.assembly : 0;
+    var afterReprint = r.sets * r.price - (spent + reprintCost);
+    return { row: row, done: done, missingObjs: missingObjs, missingParts: missingParts, usable: usable, spent: spent, result: result, be: be, withMargin: withMargin, plannedProfit: plannedProfit, afterReprint: afterReprint };
   }
+
+  function plateWarning(row) {
+    if (!row.plate) return '';
+    var n = row.total, pp = row.entered;
+    if (pp > n) {
+      return 'You need ' + n + (n === 1 ? ' copy' : ' copies') + ' of ' + row.name + ' but entered ' + pp + ' on the plate, so the cost of the whole plate is charged to ' + (n === 1 ? 'that one copy' : 'those ' + n + ' copies') + '. If you are printing a full plate, set the number needed to match. If you only print ' + n + ', enter the time and filament for just those.';
+    }
+    if (pp > 0 && n > pp) {
+      return n + ' copies will not fit on one plate of ' + pp + ', so ' + row.name + ' needs ' + row.plates + ' plates. The time and filament are counted once for each plate, so enter them for one full plate of ' + pp + '.' +
+        (n % pp !== 0 ? ' The last plate only has ' + (n % pp) + (n % pp === 1 ? ' copy' : ' copies') + ' but is counted as a full plate.' : '');
+    }
+    return '';
+  }
+  window.__compute = compute;
 
   function fmt(v) {
     return S.cur + (isFinite(v) ? v : 0).toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function hm(hours) {
+    var hh = Math.floor(hours + 1e-9), mm = Math.round((hours - hh) * 60);
+    if (mm === 60) { hh += 1; mm = 0; }
+    return hh + 'h ' + mm + 'm';
   }
 
   function buildPdf(J, s, r) {
@@ -522,11 +589,6 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     var qno = 'Q' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
     var dateStr = now.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
     var title = (s.name || '').trim() || '3D print';
-    var mats = s.lines.map(function (l) {
-      var m = s.materials.find(function (x) { return x.id === l.mat; });
-      return num(l.g) > 0 && m ? m.name + ' ' + num(l.g) + ' g' : '';
-    }).filter(Boolean).join(', ');
-    var hh = Math.floor(r.hours), mm = Math.round((r.hours - hh) * 60);
 
     doc.setFillColor(45, 204, 82);
     doc.rect(0, 0, W, 6, 'F');
@@ -575,27 +637,38 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     doc.text(titleLines, M, y);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
-    doc.text(String(r.qty), cQty, y, { align: 'right' });
+    doc.text(String(r.sets), cQty, y, { align: 'right' });
     doc.text(money(r.price), cEach, y, { align: 'right' });
-    doc.text(money(r.price * r.qty), cTot, y, { align: 'right' });
+    doc.text(money(r.price * r.sets), cTot, y, { align: 'right' });
     y += titleLines.length * 5.5;
 
+    /* The parts the object includes, with no prices, so costs and profit stay private. */
     var details = [];
-    if (mats) details.push('Filament: ' + mats + (r.plate ? ' per plate' : ' per copy'));
-    if (r.hours > 0) details.push('Print time: about ' + hh + 'h ' + mm + 'm ' + (r.plate ? 'per plate' : 'per copy'));
-    if (r.plate) details.push(r.perPlate + ' parts per plate' + (r.plates > 1 ? ', ' + r.plates + ' plates' : ''));
+    if (r.rows.length > 1 || r.pieces > 1) {
+      details.push('Includes:');
+      r.rows.forEach(function (row) { details.push('   ' + row.qty + ' x ' + row.name); });
+    }
+    r.rows.forEach(function (row) {
+      if (row.plate) details.push(row.name + ': ' + row.perPlate + ' parts per plate' + (row.plates > 1 ? ', ' + row.plates + ' plates' : ''));
+    });
+    if (r.hours > 0) details.push('Print time: about ' + hm(r.hours) + ' per object');
     if (details.length) {
       doc.setFontSize(9);
       doc.setTextColor(100, 110, 103);
-      var dl = doc.splitTextToSize(details.join('\n'), 95);
-      doc.text(dl, M, y);
-      y += dl.length * 4.5;
+      details.forEach(function (d) {
+        doc.splitTextToSize(d, 95).forEach(function (ln) {
+          if (y > 265) { doc.addPage(); y = 24; }
+          doc.text(ln, M, y);
+          y += 4.5;
+        });
+      });
     }
 
+    if (y > 240) { doc.addPage(); y = 24; }
     y += 4;
     doc.line(M, y, W - M, y);
     y += 12;
-    var totalText = money(r.price * r.qty);
+    var totalText = money(r.price * r.sets);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(20);
     var totalW = doc.getTextWidth(totalText);
@@ -623,17 +696,51 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     document.querySelectorAll('[data-key]').forEach(function (el) { el.value = S[el.dataset.key]; });
   }
 
-  function renderLines() {
-    $('lines').innerHTML = S.lines.map(function (l, i) {
+  function partHTML(p, pi) {
+    var id = p.id, plate = p.mode === 'plate';
+    var v = function (x) { return x == null ? '' : x; };
+    var lines = p.lines.map(function (l, li) {
       var opts = S.materials.map(function (m) {
         return '<option value="' + esc(m.id) + '"' + (m.id === l.mat ? ' selected' : '') + '>' + esc(m.name) + '</option>';
       }).join('');
       return '<div class="line">' +
-        '<select id="line-mat-' + i + '" data-line="' + i + '" data-f="mat" aria-label="Material for filament ' + (i + 1) + '">' + opts + '</select>' +
-        '<span class="inp"><input id="line-g-' + i + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(l.g) + '" placeholder="0" data-line="' + i + '" data-f="g" aria-label="Grams of filament ' + (i + 1) + '"><span class="unit">g</span></span>' +
-        '<button type="button" class="ghost" data-rm="' + i + '" aria-label="Remove filament ' + (i + 1) + '"' + (S.lines.length < 2 ? ' disabled' : '') + '>×</button>' +
+        '<select id="' + id + '-mat-' + li + '" data-part="' + pi + '" data-line="' + li + '" data-f="mat" aria-label="Material ' + (li + 1) + ' for part ' + (pi + 1) + '">' + opts + '</select>' +
+        '<span class="inp"><input id="' + id + '-g-' + li + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(l.g) + '" placeholder="0" data-part="' + pi + '" data-line="' + li + '" data-f="g" aria-label="Grams of filament ' + (li + 1) + ' for part ' + (pi + 1) + '"><span class="unit">g</span></span>' +
+        '<button type="button" class="ghost" data-rmline="' + pi + ':' + li + '" aria-label="Remove filament ' + (li + 1) + ' from part ' + (pi + 1) + '"' + (p.lines.length < 2 ? ' disabled' : '') + '>×</button>' +
         '</div>';
     }).join('');
+    var perPlate = plate
+      ? '<label class="field"><span class="l">Parts on the plate</span><span class="inp"><input id="' + id + '-pp" type="number" inputmode="numeric" min="1" step="1" value="' + esc(v(p.perPlate)) + '" placeholder="all of them" data-part="' + pi + '" data-pf="perPlate"><span class="unit">parts</span></span></label>'
+      : '';
+    return '<div class="part">' +
+      '<div class="part-head">' +
+        '<input class="plain" id="' + id + '-name" type="text" value="' + esc(p.name || '') + '" data-part="' + pi + '" data-pf="name" placeholder="Part name, e.g. Lid" aria-label="Name of part ' + (pi + 1) + '">' +
+        '<button type="button" class="ghost wide" data-dup="' + pi + '">Duplicate</button>' +
+        '<button type="button" class="ghost wide" data-rmpart="' + pi + '"' + (S.parts.length < 2 ? ' disabled' : '') + '>Remove</button>' +
+      '</div>' +
+      '<div class="seg" role="group" aria-label="How is part ' + (pi + 1) + ' printed?">' +
+        '<button type="button" class="seg-btn" data-pmode="' + pi + ':part" aria-pressed="' + String(!plate) + '">One part</button>' +
+        '<button type="button" class="seg-btn" data-pmode="' + pi + ':plate" aria-pressed="' + String(plate) + '">Whole plate</button>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<label class="field"><span class="l">Needed per object</span><span class="inp"><input id="' + id + '-qty" type="number" inputmode="numeric" min="1" step="1" value="' + esc(v(p.qty)) + '" data-part="' + pi + '" data-pf="qty"><span class="unit">×</span></span></label>' +
+        perPlate +
+        '<label class="field"><span class="l">' + (plate ? 'Plate print time, hours' : 'Print time, hours') + '</span><span class="inp"><input id="' + id + '-h" type="number" inputmode="decimal" min="0" step="1" value="' + esc(v(p.h)) + '" placeholder="0" data-part="' + pi + '" data-pf="h"><span class="unit">h</span></span></label>' +
+        '<label class="field"><span class="l">' + (plate ? 'Plate print time, minutes' : 'Print time, minutes') + '</span><span class="inp"><input id="' + id + '-m" type="number" inputmode="decimal" min="0" max="59" step="1" value="' + esc(v(p.m)) + '" placeholder="0" data-part="' + pi + '" data-pf="m"><span class="unit">min</span></span></label>' +
+        '<label class="field"><span class="l">' + (plate ? 'Setup and removal, per plate' : 'Hands-on time, each') + '</span><span class="inp"><input id="' + id + '-lab" type="number" inputmode="decimal" min="0" step="1" value="' + esc(v(p.labourMins)) + '" placeholder="0" data-part="' + pi + '" data-pf="labourMins"><span class="unit">min</span></span></label>' +
+      '</div>' +
+      '<div class="field"><span class="l">' + (plate ? 'Filament used, whole plate' : 'Filament used, per copy') + '</span><div class="col" style="gap:8px;">' + lines + '</div></div>' +
+      (plate ? '<p class="hint">Enter the time and filament weight from your slicer for one full plate of this part. If the order needs more than one plate, the costs are added up for you.</p>' : '') +
+      '<p class="hint warn" id="pw-' + id + '" hidden></p>' +
+      '<div class="row-actions">' +
+        '<button type="button" class="ghost wide" data-addline="' + pi + '">+ Add another filament</button>' +
+        '<span class="part-cost" id="pc-' + id + '"></span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderParts() {
+    $('parts').innerHTML = S.parts.map(partHTML).join('');
   }
 
   function renderMats() {
@@ -655,55 +762,56 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     ['Profit', 'profit', 'var(--c-profit)']
   ];
 
-  function applyMode() {
-    var plate = S.mode === 'plate';
-    var set = function (id, txt) { var el = $(id); if (el) el.textContent = txt; };
-    set('lblH', plate ? 'Plate print time, hours' : 'Print time, hours');
-    set('lblM', plate ? 'Plate print time, minutes' : 'Print time, minutes');
-    set('lblQty', plate ? 'Parts ordered' : 'Copies');
-    set('h-fil', plate ? 'Filament used, whole plate' : 'Filament used, per copy');
-    set('lblLabour', plate ? 'Setup and removal, per plate' : 'Hands-on time per copy');
-    set('printHint', plate
-      ? "Enter the time and filament weight from your slicer for one full plate of parts. If the order needs more than one plate, the costs are added up for you."
-      : "Copy the time and filament weight from your slicer's estimate for one copy.");
-    $('fldPerPlate').hidden = !plate;
-    $('fldFinish').hidden = !plate;
-    $('failCard').hidden = !plate;
-    $('modePart').setAttribute('aria-pressed', String(!plate));
-    $('modePlate').setAttribute('aria-pressed', String(plate));
+  function stat(k, val, cls) {
+    return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + esc(val) + '</div></div>';
   }
 
-  function stat(k, v, cls) {
-    return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + esc(v) + '</div></div>';
+  var failSig = '';
+  function syncFailSelect(r) {
+    var plates = r.rows.filter(function (x) { return x.plate; });
+    var cur = plates.some(function (x) { return x.id === S.failPart; }) ? S.failPart : (plates[0] ? plates[0].id : '');
+    S.failPart = cur;
+    var sig = plates.map(function (x) { return x.id + ':' + x.name; }).join('|') + '#' + cur;
+    var sel = $('failPart');
+    if (sig !== failSig) {
+      failSig = sig;
+      sel.innerHTML = plates.map(function (x) {
+        return '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>';
+      }).join('');
+    }
+    sel.value = cur;
+    $('fldFailPart').hidden = plates.length < 2;
   }
 
   function renderFail(r) {
-    if (!r.plate) return;
+    if (!r.rows.some(function (x) { return x.plate; })) return;
+    syncFailSelect(r);
     var f = failedPlate(S, r);
     var box = $('failOut');
     if (!f) {
       box.innerHTML = '<p class="hint">Enter how far the failed plate got and how many good parts it gave you.</p>';
       return;
     }
-    var signed = function (v) { return (v >= 0 ? '+' : '-') + fmt(Math.abs(v)); };
+    var signed = function (x) { return (x >= 0 ? '+' : '-') + fmt(Math.abs(x)); };
+    var row = f.row;
     var html = '<div class="stats">' +
       stat('Spent so far', fmt(f.spent)) +
-      stat('Good parts', f.billable + ' of ' + r.qty) +
-      stat('Parts still owed', String(f.missing)) +
+      stat('Objects done', f.done + ' of ' + r.sets) +
+      stat('Copies of ' + row.name + ' still owed', String(f.missingParts)) +
       stat('Profit if nothing had failed', fmt(f.plannedProfit)) +
-      stat('Profit if you bill only the good parts', signed(f.result), f.result >= 0 ? 'pos' : 'neg') +
-      stat('Profit after reprinting the missing parts', f.missing > 0 ? signed(f.afterReprint) : 'Not needed', f.missing > 0 ? (f.afterReprint >= 0 ? 'pos' : 'neg') : '') +
-      stat('Break-even, each good part', f.be === null ? 'n/a' : fmt(f.be)) +
+      stat('Profit if you bill only the done objects', signed(f.result), f.result >= 0 ? 'pos' : 'neg') +
+      stat('Profit after reprinting the missing parts', f.missingParts > 0 ? signed(f.afterReprint) : 'Not needed', f.missingParts > 0 ? (f.afterReprint >= 0 ? 'pos' : 'neg') : '') +
+      stat('Break-even, each done object', f.be === null ? 'n/a' : fmt(f.be)) +
       stat('With your margin, each', f.withMargin === null ? 'n/a' : fmt(f.withMargin)) +
       '</div>';
-    var msg = r.plates > 1
-      ? 'One of the ' + r.plates + ' plates fails and the other ' + (r.plates - 1) + (r.plates === 2 ? ' comes' : ' come') + ' out fine. '
-      : 'The plate fails. ';
-    msg += 'You end up with ' + f.billable + ' of ' + r.qty + ' ordered parts. ';
-    if (f.billable === 0) {
+    var msg = row.plates > 1
+      ? 'One of the ' + row.plates + ' plates of ' + row.name + ' fails and the other ' + (row.plates - 1) + (row.plates === 2 ? ' comes' : ' come') + ' out fine. '
+      : 'The plate of ' + row.name + ' fails. ';
+    msg += 'You end up with ' + f.usable + ' of ' + row.total + ' ' + row.name + ', enough for ' + f.done + ' of ' + r.sets + (r.sets === 1 ? ' object. ' : ' objects. ');
+    if (f.done === 0) {
       msg += 'There is nothing to bill, so the run is a loss of ' + fmt(f.spent) + '.';
-    } else if (f.missing > 0) {
-      msg += 'Billing only those at ' + fmt(r.price) + ' each gives ' + signed(f.result) + '. Charging ' + fmt(f.withMargin) + ' each would earn your margin back. Reprinting the ' + f.missing + ' missing ' + (f.missing === 1 ? 'part' : 'parts') + ', counted as a full plate, finishes the order for ' + signed(f.afterReprint) + ' profit.';
+    } else if (f.missingObjs > 0) {
+      msg += 'Billing only those at ' + fmt(r.price) + ' each gives ' + signed(f.result) + '. Charging ' + fmt(f.withMargin) + ' each would earn your margin back. Reprinting the ' + f.missingParts + ' missing ' + (f.missingParts === 1 ? 'copy' : 'copies') + ' finishes the order for ' + signed(f.afterReprint) + ' profit.';
     } else {
       msg += 'The order is still complete and the profit is ' + signed(f.result) + ', which is ' + fmt(Math.max(f.plannedProfit - f.result, 0)) + ' less than if nothing had failed.';
     }
@@ -711,31 +819,20 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
   }
 
   function calc() {
-    applyMode();
     var r = compute(S);
     document.querySelectorAll('.cur').forEach(function (el) { el.textContent = S.cur; });
+    var anyPlate = r.rows.some(function (x) { return x.plate; });
+    $('fldFinish').hidden = !anyPlate;
+    $('failCard').hidden = !anyPlate;
 
-    var warn = $('plateWarn');
-    var pp = Math.round(num(S.perPlate));
-    if (r.plate && pp > r.qty) {
-      warn.hidden = false;
-      warn.textContent = 'You ordered ' + r.qty + (r.qty === 1 ? ' part' : ' parts') + ' but entered ' + pp + ' on the plate, so the cost of the whole plate is charged to ' + (r.qty === 1 ? 'that one part' : 'those ' + r.qty + ' parts') + '. If you are printing a full plate, set Parts ordered to match. If you only print ' + r.qty + ', enter the time and filament for just those.';
-    } else if (r.plate && pp > 0 && r.qty > pp) {
-      warn.hidden = false;
-      warn.textContent = r.qty + ' parts will not fit on one plate of ' + pp + ', so the order needs ' + r.plates + ' plates. The time and filament above are counted once for each plate, so enter them for one full plate of ' + pp + '.' +
-        (r.qty % pp !== 0 ? ' The last plate only has ' + (r.qty % pp) + (r.qty % pp === 1 ? ' part' : ' parts') + ' but is counted as a full plate.' : '');
-    } else {
-      warn.hidden = true;
-    }
-
-    var total = r.price * r.qty;
-    $('outPrice').innerHTML = esc(fmt(total)) + '<small>' + (r.qty > 1 ? 'total for ' + r.qty + (r.plate ? ' parts' : ' copies') : 'total') + '</small>';
-    $('outTotal').textContent = fmt(r.price);
-    $('outTotalProfit').textContent = fmt(r.profit);
-    $('outCost').textContent = fmt(r.cost * r.qty);
-    $('outProfit').textContent = fmt(r.profit * r.qty);
+    var total = r.price * r.sets;
+    $('outPrice').innerHTML = esc(fmt(total)) + '<small>' + (r.sets > 1 ? 'total for ' + r.sets + ' objects' : 'total') + '</small>';
+    $('outEach').textContent = fmt(r.price);
+    $('outProfitEach').textContent = fmt(r.profit);
+    $('outCost').textContent = fmt(r.cost * r.sets);
+    $('outProfit').textContent = fmt(r.profit * r.sets);
     $('barPrice').textContent = fmt(total);
-    $('barSub').textContent = r.qty > 1 ? fmt(r.price) + ' each, ' + r.qty + (r.plate ? ' parts' : ' copies') : 'total';
+    $('barSub').textContent = r.sets > 1 ? fmt(r.price) + ' each, ' + r.sets + ' objects' : 'total';
 
     $('stack').innerHTML = SEG.map(function (s) {
       var pct = r.price > 0 ? Math.max(r[s[1]], 0) / r.price * 100 : 0;
@@ -743,30 +840,48 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     }).join('');
 
     $('breakdown').innerHTML = SEG.map(function (s) {
-      var v = r[s[1]];
-      var pct = r.price > 0 ? v / r.price * 100 : 0;
-      return '<li><span class="sw" style="background:' + s[2] + '"></span><span>' + esc(s[0]) + '</span><span class="amt">' + esc(fmt(v * r.qty)) + '</span><span class="pc">' + pct.toFixed(0) + '%</span></li>';
+      var val = r[s[1]];
+      var pct = r.price > 0 ? val / r.price * 100 : 0;
+      return '<li><span class="sw" style="background:' + s[2] + '"></span><span>' + esc(s[0]) + '</span><span class="amt">' + esc(fmt(val * r.sets)) + '</span><span class="pc">' + pct.toFixed(0) + '%</span></li>';
     }).join('');
 
-    if (r.hoursPP > 0) {
-      $('take').innerHTML = 'You take home <b>' + esc(fmt((r.labour + r.profit) / r.hoursPP)) + '</b> per printing hour (your time plus profit).' +
-        (r.plate ? ' The order needs ' + r.plates + (r.plates === 1 ? ' plate.' : ' plates.') : '');
+    var items = r.rows.map(function (row) {
+      var pct = r.cost > 0 ? row.cost / r.cost * 100 : 0;
+      return '<li><span class="nm">' + esc(row.name) + (row.qty > 1 ? '<em>' + row.qty + ' ×</em>' : '') + '</span><span class="amt">' + esc(fmt(row.cost * r.sets)) + '</span><span class="pc">' + pct.toFixed(0) + '%</span></li>';
+    });
+    if (r.assembly > 0) {
+      var ap = r.cost > 0 ? r.assembly / r.cost * 100 : 0;
+      items.push('<li><span class="nm">Assembly</span><span class="amt">' + esc(fmt(r.assembly * r.sets)) + '</span><span class="pc">' + ap.toFixed(0) + '%</span></li>');
+    }
+    $('bypart').innerHTML = items.join('');
+
+    r.rows.forEach(function (row) {
+      var el = $('pc-' + row.id);
+      if (el) {
+        el.textContent = row.plate
+          ? fmt(row.cost) + ' per object · ' + row.plates + (row.plates === 1 ? ' plate' : ' plates') + ' for the order, ' + hm(row.hoursU) + ' each'
+          : fmt(row.cost) + (row.qty > 1 ? ' for ' + row.qty + ' copies' : '') + (row.hoursU > 0 ? ' · ' + hm(row.hoursU) + ' each' : '');
+      }
+      var w = $('pw-' + row.id);
+      if (w) { var wm = plateWarning(row); w.hidden = !wm; w.textContent = wm; }
+    });
+
+    if (r.hours > 0) {
+      $('take').innerHTML = 'You take home <b>' + esc(fmt((r.labour + r.profit) / r.hours)) + '</b> per printing hour (your time plus profit). One object takes ' + esc(hm(r.hours)) + ' of printing' + (r.pieces > 1 ? ' across ' + r.pieces + ' pieces.' : '.') +
+        (r.plates > 0 ? ' The order needs ' + r.plates + (r.plates === 1 ? ' plate.' : ' plates.') : '');
     } else {
       $('take').textContent = 'Enter a print time to see what you earn per printing hour.';
     }
 
     var title = (S.name || '').trim() || '3D print';
-    var hh = Math.floor(r.hours), mm = Math.round((r.hours - hh) * 60);
     var lines = ['3D print quote: ' + title];
-    if (r.plate) {
-      lines.push('Parts: ' + r.qty + (r.plates > 1 ? ' (' + r.plates + ' plates)' : ' (1 plate)'));
-      lines.push('Price each: ' + fmt(r.price));
-      lines.push('Total: ' + fmt(r.price * r.qty));
-    } else {
-      if (r.hours > 0) lines.push('Print time: ' + hh + 'h ' + mm + 'm each');
-      lines.push('Price each: ' + fmt(r.price));
-      if (r.qty > 1) { lines.push('Copies: ' + r.qty); lines.push('Total: ' + fmt(r.price * r.qty)); }
+    if (r.rows.length > 1 || r.pieces > 1) {
+      lines.push('Includes:');
+      r.rows.forEach(function (row) { lines.push('- ' + row.qty + ' x ' + row.name); });
     }
+    if (r.hours > 0) lines.push('Print time: ' + hm(r.hours) + ' per object');
+    lines.push('Price each: ' + fmt(r.price));
+    if (r.sets > 1) { lines.push('Quantity: ' + r.sets); lines.push('Total: ' + fmt(total)); }
     $('quoteText').value = lines.join('\n');
     renderFail(r);
   }
@@ -776,13 +891,17 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     if (el.dataset.key) {
       S[el.dataset.key] = el.value;
     } else if (el.dataset.line !== undefined) {
-      var l = S.lines[+el.dataset.line];
+      var p = S.parts[+el.dataset.part];
+      var l = p && p.lines[+el.dataset.line];
       if (l) l[el.dataset.f] = el.value;
+    } else if (el.dataset.pf !== undefined) {
+      var pp = S.parts[+el.dataset.part];
+      if (pp) pp[el.dataset.pf] = el.value;
     } else if (el.dataset.mat !== undefined) {
       var m = S.materials[+el.dataset.mat];
       if (m) {
         m[el.dataset.f] = el.value;
-        if (el.dataset.f === 'name') renderLines();
+        if (el.dataset.f === 'name') renderParts();
       }
     } else {
       return;
@@ -793,33 +912,63 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.rm !== undefined) {
-      if (S.lines.length > 1) { S.lines.splice(+b.dataset.rm, 1); renderLines(); calc(); save(); }
+    var inputs;
+    if (b.dataset.pmode !== undefined) {
+      var pm = b.dataset.pmode.split(':');
+      var pt = S.parts[+pm[0]];
+      if (pt) { pt.mode = pm[1] === 'plate' ? 'plate' : 'part'; renderParts(); calc(); save(); }
+    } else if (b.dataset.rmline !== undefined) {
+      var ij = b.dataset.rmline.split(':');
+      var pr = S.parts[+ij[0]];
+      if (pr && pr.lines.length > 1) { pr.lines.splice(+ij[1], 1); renderParts(); calc(); save(); }
+    } else if (b.dataset.addline !== undefined) {
+      var pa = S.parts[+b.dataset.addline];
+      if (pa) {
+        pa.lines.push({ mat: pa.lines[pa.lines.length - 1].mat, g: '' });
+        renderParts(); calc(); save();
+        inputs = document.querySelectorAll('[data-part="' + b.dataset.addline + '"][data-f="g"]');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      }
+    } else if (b.dataset.rmpart !== undefined) {
+      if (S.parts.length > 1) { S.parts.splice(+b.dataset.rmpart, 1); renderParts(); calc(); save(); }
+    } else if (b.dataset.dup !== undefined) {
+      var src = S.parts[+b.dataset.dup];
+      if (src) {
+        var copy = JSON.parse(JSON.stringify(src));
+        copy.id = newId();
+        copy.name = ((src.name || '').trim() || 'Part') + ' copy';
+        S.parts.splice(+b.dataset.dup + 1, 0, copy);
+        renderParts(); calc(); save();
+        var nm = $(copy.id + '-name');
+        if (nm) { nm.focus(); nm.select(); }
+      }
+    } else if (b.id === 'addPart') {
+      var last = S.parts[S.parts.length - 1];
+      var fresh = blankPart(S.materials, S.labourMins);
+      fresh.lines[0].mat = last.lines[0].mat;
+      fresh.mode = last.mode === 'plate' ? 'plate' : 'part';
+      S.parts.push(fresh);
+      renderParts(); calc(); save();
+      var added = $(fresh.id + '-name');
+      if (added) added.focus();
     } else if (b.dataset.rmmat !== undefined) {
       if (S.materials.length > 1) {
         var gone = S.materials.splice(+b.dataset.rmmat, 1)[0];
-        S.lines.forEach(function (l) { if (l.mat === gone.id) l.mat = S.materials[0].id; });
-        renderMats(); renderLines(); calc(); save();
+        S.parts.forEach(function (p) { p.lines.forEach(function (l) { if (l.mat === gone.id) l.mat = S.materials[0].id; }); });
+        renderMats(); renderParts(); calc(); save();
       }
-    } else if (b.id === 'addLine') {
-      S.lines.push({ mat: S.lines[S.lines.length - 1].mat, g: '' });
-      renderLines(); calc(); save();
-      var inputs = document.querySelectorAll('[data-f="g"]');
-      if (inputs.length) inputs[inputs.length - 1].focus();
     } else if (b.id === 'addMat') {
       var name = $('newName').value.trim();
       if (!name) { $('newName').focus(); return; }
       S.materials.push({ id: 'm' + (uid++) + Date.now(), name: name, price: num($('newPrice').value) });
       $('newName').value = ''; $('newPrice').value = '';
-      renderMats(); renderLines(); calc(); save();
-    } else if (b.dataset.mode) {
-      S.mode = b.dataset.mode === 'plate' ? 'plate' : 'part';
-      calc(); save();
+      renderMats(); renderParts(); calc(); save();
     } else if (b.id === 'newBtn') {
       newQuote();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (b.id === 'resetBtn') {
-      S = defaults(); syncInputs(); renderLines(); renderMats(); calc(); save();
+      S = defaults(); Object.assign(S, startJob());
+      syncInputs(); renderParts(); renderMats(); calc(); save();
     } else if (b.id === 'copyBtn') {
       var t = $('quoteText');
       var done = function (msg) { b.textContent = msg; setTimeout(function () { b.textContent = 'Copy quote text'; }, 1800); };
@@ -833,9 +982,9 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
       var win = window.open('', '_blank');
       try {
         var pdf = buildPdf(J, S, compute(S));
-        var nm = (S.name || '').trim() || 'print';
-        var slug = nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'print';
-        pdf.setProperties({ title: 'Quote - ' + nm });
+        var nmz = (S.name || '').trim() || 'print';
+        var slug = nmz.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'print';
+        pdf.setProperties({ title: 'Quote - ' + nmz });
         if (win) {
           win.location.href = URL.createObjectURL(pdf.output('blob'));
           say('Opened in a new tab');
@@ -849,7 +998,7 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
     }
   });
 
-  syncInputs(); renderLines(); renderMats(); calc();
+  syncInputs(); renderParts(); renderMats(); calc();
 
   /* Coming back with the browser's Back button can restore the old page as it was left; start the print fresh then too. */
   window.addEventListener('pageshow', function (e) { if (e.persisted) newQuote(); });
